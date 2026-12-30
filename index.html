@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيان التنقّل الذكي في مصر</title>
+<meta name="description" content="استبيان قصير لفهم عادات التنقّل في مصر ومشاكل تطبيقات المشاوير الحالية، لتطوير تطبيق نقل ذكي شامل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1221;
+    --card:#171a2e;
+    --card2:#1e2240;
+    --accent:#6c5ce7;
+    --accent2:#00cec9;
+    --text:#eef0ff;
+    --muted:#a0a4c0;
+    --line:#2a2f52;
+    --ok:#00b894;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #262a55 0%, var(--bg) 55%);
+    color:var(--text);
+    line-height:1.7;
+    min-height:100vh;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{
+    text-align:center;
+    padding:28px 20px;
+    margin-bottom:22px;
+  }
+  .badge{
+    display:inline-block;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-weight:700;font-size:13px;
+    padding:6px 16px;border-radius:999px;margin-bottom:16px;
+    letter-spacing:.3px;
+  }
+  h1{font-size:28px;font-weight:800;margin-bottom:10px;line-height:1.3}
+  header p{color:var(--muted);font-size:15px;max-width:520px;margin:0 auto}
+  .time{margin-top:14px;color:var(--accent2);font-weight:600;font-size:14px}
+  .q{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 20px 18px;
+    margin-bottom:16px;
+    transition:border-color .2s;
+  }
+  .q:focus-within{border-color:var(--accent)}
+  .q .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:8px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:13px;
+    margin-left:8px;flex:none;
+  }
+  .q label.title{display:flex;align-items:flex-start;gap:4px;font-weight:700;font-size:16px;margin-bottom:14px}
+  .opt{display:block;margin:0 0 9px}
+  .opt:last-child{margin-bottom:0}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt span{
+    display:block;cursor:pointer;
+    background:var(--card2);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:11px 15px;font-size:15px;
+    transition:all .15s;
+  }
+  .opt span:hover{border-color:var(--accent)}
+  .opt input:checked + span{
+    border-color:var(--accent);
+    background:linear-gradient(135deg,rgba(108,92,231,.25),rgba(0,206,201,.18));
+    box-shadow:0 0 0 1px var(--accent) inset;
+  }
+  .opt input:focus-visible + span{outline:2px solid var(--accent2);outline-offset:2px}
+  .scale{display:flex;gap:8px;flex-wrap:wrap}
+  .scale .opt{flex:1;min-width:52px;margin:0}
+  .scale span{text-align:center;padding:12px 4px;font-weight:700}
+  .scale-hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+  input[type=text],input[type=email]{
+    width:100%;background:var(--card2);border:1.5px solid var(--line);
+    border-radius:12px;padding:12px 15px;color:var(--text);font-family:inherit;font-size:15px;
+  }
+  input[type=text]:focus,input[type=email]:focus{outline:none;border-color:var(--accent)}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px;font-weight:400}
+  .optional{color:var(--muted);font-weight:400;font-size:13px}
+  button{
+    width:100%;margin-top:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-family:inherit;font-weight:800;font-size:17px;
+    border:none;border-radius:14px;padding:16px;cursor:pointer;
+    transition:transform .1s,opacity .2s;
+  }
+  button:hover{transform:translateY(-1px)}
+  button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .err{color:#ff7675;font-size:13px;margin-top:8px;display:none;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+  /* success */
+  .done{
+    display:none;text-align:center;padding:50px 24px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .done .check{
+    width:76px;height:76px;border-radius:50%;margin:0 auto 20px;
+    background:linear-gradient(135deg,var(--ok),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-size:40px;
+  }
+  .done h2{font-size:24px;margin-bottom:10px}
+  .done p{color:var(--muted);max-width:420px;margin:0 auto}
+  @media(max-width:520px){h1{font-size:23px}header{padding:16px 6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">استبيان سريع · أقل من 3 دقايق</span>
+    <h1>عادات التنقّل في مصر 🚗</h1>
+    <p>بنعمل تطبيق نقل ذكي شامل، ومحتاجين رأيك عشان نفهم مشاكل المواصلات الحالية. إجاباتك هتساعدنا جدًا — ومجهولة تمامًا.</p>
+    <div class="time">⏱️ وقتك معانا مُقدَّر</div>
+  </header>
+
+  <form id="survey" novalidate>
+    <!-- Q1 -->
+    <div class="q">
+      <label class="title"><span class="num">1</span> بتستخدم إيه دلوقتي في تنقّلك؟</label>
+      <label class="opt"><input type="radio" name="q1_current" value="أوبر" required><span>أوبر</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="كريم"><span>كريم</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="إندرايفر"><span>إندرايفر</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="ديدي"><span>ديدي</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="مواصلات عامة"><span>مواصلات عامة</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="عربيتي الخاصة"><span>عربيتي الخاصة</span></label>
+      <label class="opt"><input type="radio" name="q1_current" value="أخرى"><span>أخرى</span></label>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q">
+      <label class="title"><span class="num">2</span> بتعمل كام مشوار في الأسبوع تقريبًا؟</label>
+      <label class="opt"><input type="radio" name="q2_trips" value="أقل من 5" required><span>أقل من 5</span></label>
+      <label class="opt"><input type="radio" name="q2_trips" value="5 إلى 10"><span>5 إلى 10</span></label>
+      <label class="opt"><input type="radio" name="q2_trips" value="11 إلى 20"><span>11 إلى 20</span></label>
+      <label class="opt"><input type="radio" name="q2_trips" value="أكثر من 20"><span>أكثر من 20</span></label>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q">
+      <label class="title"><span class="num">3</span> بتصرف كام في الأسبوع على المواصلات تقريبًا؟</label>
+      <label class="opt"><input type="radio" name="q3_spend" value="أقل من 200 جنيه" required><span>أقل من 200 جنيه</span></label>
+      <label class="opt"><input type="radio" name="q3_spend" value="200 إلى 500"><span>200 إلى 500 جنيه</span></label>
+      <label class="opt"><input type="radio" name="q3_spend" value="500 إلى 1000"><span>500 إلى 1000 جنيه</span></label>
+      <label class="opt"><input type="radio" name="q3_spend" value="أكثر من 1000"><span>أكثر من 1000 جنيه</span></label>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q">
+      <label class="title"><span class="num">4</span> إيه أكتر حاجة بتضايقك في التطبيقات الحالية؟</label>
+      <label class="opt"><input type="radio" name="q4_pain" value="السعر" required><span>السعر غالي</span></label>
+      <label class="opt"><input type="radio" name="q4_pain" value="قلة العربيات"><span>قلة العربيات</span></label>
+      <label class="opt"><input type="radio" name="q4_pain" value="وقت الانتظار"><span>وقت الانتظار الطويل</span></label>
+      <label class="opt"><input type="radio" name="q4_pain" value="الأمان"><span>الأمان</span></label>
+      <label class="opt"><input type="radio" name="q4_pain" value="خدمة العملاء"><span>خدمة العملاء</span></label>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q">
+      <label class="title"><span class="num">5</span> بتروح الشغل/الجامعة إزاي؟ وبتصرف كام على ده شهريًا؟</label>
+      <input type="text" name="q5_commute" placeholder="مثال: بالعربية 1500 جنيه شهريًا">
+      <div class="hint">اختياري بس بيساعدنا كتير</div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q">
+      <label class="title"><span class="num">6</span> لو فيه تطبيق واحد فيه عربية + سكوتر + شاتل للشغل، هيهمك؟</label>
+      <label class="opt"><input type="radio" name="q6_allinone" value="يهمني جدًا" required><span>يهمني جدًا</span></label>
+      <label class="opt"><input type="radio" name="q6_allinone" value="نوعًا ما"><span>نوعًا ما</span></label>
+      <label class="opt"><input type="radio" name="q6_allinone" value="لأ"><span>لأ مش فارقة</span></label>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q">
+      <label class="title"><span class="num">7</span> لو الشاتل للشغل باشتراك شهري ثابت أرخص، هتشترك؟</label>
+      <label class="opt"><input type="radio" name="q7_shuttle" value="أيوة" required><span>أيوة أكيد</span></label>
+      <label class="opt"><input type="radio" name="q7_shuttle" value="ممكن"><span>ممكن</span></label>
+      <label class="opt"><input type="radio" name="q7_shuttle" value="لأ"><span>لأ</span></label>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q">
+      <label class="title"><span class="num">8</span> السكوتر للرحلات القصيرة — هتستخدمه؟</label>
+      <label class="opt"><input type="radio" name="q8_scooter" value="أيوة" required><span>أيوة</span></label>
+      <label class="opt"><input type="radio" name="q8_scooter" value="حسب السعر"><span>حسب السعر</span></label>
+      <label class="opt"><input type="radio" name="q8_scooter" value="لأ"><span>لأ</span></label>
+    </div>
+
+    <!-- Q9 -->
+    <div class="q">
+      <label class="title"><span class="num">9</span> قد إيه الأمان مهم لك في اختيار التطبيق؟</label>
+      <div class="scale">
+        <label class="opt"><input type="radio" name="q9_safety" value="1" required><span>1</span></label>
+        <label class="opt"><input type="radio" name="q9_safety" value="2"><span>2</span></label>
+        <label class="opt"><input type="radio" name="q9_safety" value="3"><span>3</span></label>
+        <label class="opt"><input type="radio" name="q9_safety" value="4"><span>4</span></label>
+        <label class="opt"><input type="radio" name="q9_safety" value="5"><span>5</span></label>
+      </div>
+      <div class="scale-hint"><span>مش مهم</span><span>مهم جدًا</span></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q">
+      <label class="title"><span class="num">10</span> لو تطبيق جديد أرخص 15–20% من الحالي، هتجرّبه؟</label>
+      <label class="opt"><input type="radio" name="q10_try" value="أيوة" required><span>أيوة</span></label>
+      <label class="opt"><input type="radio" name="q10_try" value="ممكن"><span>ممكن</span></label>
+      <label class="opt"><input type="radio" name="q10_try" value="لأ"><span>لأ</span></label>
+    </div>
+
+    <!-- Q11 -->
+    <div class="q">
+      <label class="title"><span class="num">11</span> إيميلك <span class="optional">(اختياري — لو حابب تجرّب أول نسخة)</span></label>
+      <input type="email" name="q11_email" placeholder="example@email.com">
+    </div>
+
+    <button type="submit" id="submitBtn">إرسال الإجابات</button>
+    <div class="err" id="err">من فضلك جاوب على كل الأسئلة المطلوبة قبل الإرسال.</div>
+  </form>
+
+  <div class="done" id="done">
+    <div class="check">✓</div>
+    <h2>شكرًا جدًا! 🙏</h2>
+    <p>وصلتنا إجاباتك وهتفرق معانا كتير في تطوير التطبيق. يوم سعيد!</p>
+  </div>
+
+  <footer>استبيان بحثي · بيانات مجهولة تُستخدم لأغراض التطوير فقط</footer>
+</div>
+
+<script>
+  // ⚠️ استبدلي YOUR_FORM_ID برقم الفورم من حسابك على Formspree (formspree.io)
+  const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
+  const form = document.getElementById('survey');
+  const err = document.getElementById('err');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.style.display = 'none';
+
+    if (!form.checkValidity()) {
+      err.style.display = 'block';
+      const firstInvalid = form.querySelector(':invalid');
+      if (firstInvalid) firstInvalid.closest('.q').scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري الإرسال...';
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      });
+      if (res.ok) {
+        form.style.display = 'none';
+        document.getElementById('done').style.display = 'block';
+        window.scrollTo({top:0, behavior:'smooth'});
+      } else {
+        throw new Error('server');
+      }
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'إرسال الإجابات';
+      err.textContent = 'حصلت مشكلة في الإرسال. تأكدي إن رابط Formspree مظبوط وجرّبي تاني.';
+      err.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
