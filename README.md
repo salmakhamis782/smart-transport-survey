@@ -23,24 +23,27 @@
 
 ---
 
-## خطوة 2: النشر على GitHub Pages
-1. اعملي repository جديدة على GitHub (مثلاً `smart-transport-survey`).
-2. ارفعي ملفات الفولدر ده عليها (أو خلّي Claude يعمل `git push`).
-3. من **Settings → Pages**: اختاري الـ branch (`main`) و `/root`، واحفظي.
-4. هيطلعلك لينك شكله: `https://USERNAME.github.io/smart-transport-survey/`.
+## خطوة 2: النشر على GitHub Pages — ✅ تمّت
+- Repo: https://github.com/salmakhamis782/smart-transport-survey
+- Pages متفعّلة على branch `main` / `root`.
+- لينك GitHub المؤقت: `https://salmakhamis782.github.io/smart-transport-survey/`
+- ملف `CNAME` موجود وفيه `sk-group.tech`.
 
-## خطوة 3: ربط دومين Hostinger (sk-group)
-1. في مجلد المشروع، ضيفي ملف اسمه `CNAME` جواه اسم الدومين بالظبط (مثال: `survey.sk-group.com`).
-2. على **Hostinger → DNS / Name Servers** للدومين:
-   - **لو subdomain** (زي `survey.sk-group.com`): ضيفي **CNAME** record:
-     - Name: `survey`
-     - Points to: `USERNAME.github.io`
-   - **لو الدومين الأساسي** (`sk-group.com`): ضيفي **4 A records** تشاور على:
-     - `185.199.108.153`
-     - `185.199.109.153`
-     - `185.199.110.153`
-     - `185.199.111.153`
-3. في GitHub **Settings → Pages → Custom domain**: اكتبي الدومين واحفظي، وفعّلي **Enforce HTTPS**.
-4. الربط بياخد من دقايق لـ 24 ساعة.
+## خطوة 3: ربط دومين Hostinger — الدومين: sk-group.tech
+الدومين أساسي (apex)، فلازم **4 A records**. على **Hostinger → Domains → DNS / Name Servers** لـ `sk-group.tech`:
 
-> ملاحظة: Claude ماينفعش يدخل حساب Hostinger بتاعك، فخطوة الـ DNS دي بتعمليها بنفسك من لوحة تحكم Hostinger.
+| Type | Name/Host | Points to | TTL |
+| --- | --- | --- | --- |
+| A | @ | 185.199.108.153 | Auto |
+| A | @ | 185.199.109.153 | Auto |
+| A | @ | 185.199.110.153 | Auto |
+| A | @ | 185.199.111.153 | Auto |
+
+(اختياري للـ www): A record أو CNAME من `www` يشاور على `salmakhamis782.github.io`.
+
+بعد ما الـ DNS يشتغل (دقايق لـ 24 ساعة): روحي GitHub **Settings → Pages** وفعّلي **Enforce HTTPS**.
+
+> ملاحظة: Claude ماينفعش يدخل حساب Hostinger بتاعك، فخطوة الـ DNS دي بتعمليها بنفسك.
+
+## ⚠️ مهم: تفعيل تجميع الردود
+لسه لازم تحطي رقم Formspree في `index.html` (السطر `YOUR_FORM_ID`) — من غيره الفورم هيفتح بس مش هيجمّع ردود. (راجعي خطوة 1).
