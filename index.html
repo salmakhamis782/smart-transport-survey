@@ -110,6 +110,11 @@
   .field:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
   .hint{color:var(--muted);font-size:13.5px;margin-top:9px;font-weight:400}
   .q.free .opts{padding-right:34px}
+  select.field{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%238b9099" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+    background-repeat:no-repeat;background-position:left 16px center;padding-left:44px}
+  select.field:required:invalid{color:var(--muted)}
+  select.field option{color:var(--ink)}
 
   .actions{padding-top:30px}
   .submit{
@@ -154,14 +159,14 @@
     <div class="kicker">استبيان بحثي</div>
     <h1>عادات التنقّل والمواصلات في مصر</h1>
     <p>أسئلة قصيرة عن طريقة تنقّلك ومشاكل تطبيقات المشاوير الحالية. رأيك بيفرق، وإجاباتك مجهولة تمامًا.</p>
-    <div class="meta"><span>أقل من 3 دقائق</span><i>—</i><span>مجهول تمامًا</span><i>—</i><span>10 أسئلة</span></div>
+    <div class="meta"><span>أقل من 3 دقائق</span><i>—</i><span>مجهول تمامًا</span><i>—</i><span>12 سؤال</span></div>
   </header>
 
   <form id="survey" novalidate>
     <div class="gotcha" aria-hidden="true"><label>سيبها فاضية<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="_subject" value="رد جديد على استبيان التنقّل في مصر">
 
-    <div class="counter"><b id="cDone">0</b> من 10 أسئلة</div>
+    <div class="counter"><b id="cDone">0</b> من 12 سؤال</div>
 
     <!-- Q1 -->
     <div class="q" data-required>
@@ -264,10 +269,57 @@
     </div>
 
     <!-- Q10 -->
-    <div class="q free">
-      <div class="title"><span class="num">10</span><span>إيميلك <span class="opt-tag">(اختياري)</span></span></div>
+    <div class="q free" data-required>
+      <div class="title"><span class="num">10</span><span>إنت ساكن في أي محافظة؟</span></div>
       <div class="opts">
-        <input type="email" class="field" name="q10_email" placeholder="example@email.com">
+        <select class="field" name="q10_governorate" required>
+          <option value="" disabled selected>اختر محافظتك</option>
+          <option>القاهرة</option>
+          <option>الجيزة</option>
+          <option>الإسكندرية</option>
+          <option>القليوبية</option>
+          <option>الدقهلية</option>
+          <option>الشرقية</option>
+          <option>الغربية</option>
+          <option>المنوفية</option>
+          <option>البحيرة</option>
+          <option>كفر الشيخ</option>
+          <option>دمياط</option>
+          <option>بورسعيد</option>
+          <option>الإسماعيلية</option>
+          <option>السويس</option>
+          <option>الفيوم</option>
+          <option>بني سويف</option>
+          <option>المنيا</option>
+          <option>أسيوط</option>
+          <option>سوهاج</option>
+          <option>قنا</option>
+          <option>الأقصر</option>
+          <option>أسوان</option>
+          <option>البحر الأحمر</option>
+          <option>الوادي الجديد</option>
+          <option>مطروح</option>
+          <option>شمال سيناء</option>
+          <option>جنوب سيناء</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="q" data-required>
+      <div class="title"><span class="num">11</span><span>تطبيقات المشاوير (زي أوبر وكريم) متوفرة كويس في منطقتك؟</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q11_availability" value="متوفرة كويس" required><span>أيوة، متوفرة كويس</span></label>
+        <label class="opt"><input type="radio" name="q11_availability" value="متوفرة بس ضعيفة"><span>متوفرة بس ضعيفة أو قليلة</span></label>
+        <label class="opt"><input type="radio" name="q11_availability" value="مش متوفرة"><span>لأ، مش متوفرة خالص</span></label>
+      </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="q free">
+      <div class="title"><span class="num">12</span><span>إيميلك <span class="opt-tag">(اختياري)</span></span></div>
+      <div class="opts">
+        <input type="email" class="field" name="q12_email" placeholder="example@email.com">
         <div class="hint">مش هيتنشر ولا هيتشارك مع حد.</div>
       </div>
     </div>
@@ -298,16 +350,19 @@
   const requiredBlocks = Array.from(document.querySelectorAll('.q[data-required]'));
   const totalSteps = document.querySelectorAll('.q').length;
 
+  function isAnswered(b){
+    if (b.querySelector('input[type=radio]:checked')) return true;
+    const s = b.querySelector('select');
+    if (s && s.value) return true;
+    const t = b.querySelector('input[type=text],input[type=email]');
+    if (t && t.value.trim()) return true;
+    return false;
+  }
   function updateProgress(){
     let reqDone = 0;
-    requiredBlocks.forEach(b => { if (b.querySelector('input[type=radio]:checked')) reqDone++; });
-    // count all answered (incl. optional text/email) for the friendly counter
+    requiredBlocks.forEach(b => { if (isAnswered(b)) reqDone++; });
     let answered = 0;
-    document.querySelectorAll('.q').forEach(b => {
-      const r = b.querySelector('input[type=radio]:checked');
-      const t = b.querySelector('input[type=text],input[type=email]');
-      if (r || (t && t.value.trim())) answered++;
-    });
+    document.querySelectorAll('.q').forEach(b => { if (isAnswered(b)) answered++; });
     cDone.textContent = answered;
     barFill.style.width = Math.round((reqDone / requiredBlocks.length) * 100) + '%';
   }
